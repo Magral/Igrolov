@@ -59,7 +59,7 @@ object GgselBuyerApi {
             .put("lang", "en")
             .put("platforms", JSONArray().put("Steam"))
             .put("page", 1)
-        val catalogProducts = try {
+        fun categoryProducts(): JSONObject = try {
             post(CATEGORY_GOODS_URL, productsBody)
         } catch (e: UnknownHostException) {
             post(CATEGORY_GOODS_FALLBACK_URL, productsBody)
@@ -68,6 +68,13 @@ object GgselBuyerApi {
             // Retry through the primary public host before using the query endpoint.
             if (e.message?.matches(Regex("GGSEL HTTP 4[0-9]{2}")) != true) throw e
             post(CATEGORY_GOODS_FALLBACK_URL, productsBody)
+        }
+        val catalogProducts = try {
+            categoryProducts()
+        } catch (e: IOException) {
+            if (e.message != "GGSEL HTTP 422") throw e
+            // The query endpoint still accepts a category ID when the recommendations route rejects filters.
+            JSONObject()
         }
         if (!active()) return emptyList()
         val catalogOffers = GgselCatalog.offers(catalogProducts, game)

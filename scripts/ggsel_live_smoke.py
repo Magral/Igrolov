@@ -39,7 +39,7 @@ def post_json(url, payload):
                 return value
         except urllib.error.HTTPError as exc:
             if exc.code not in (429, 500, 502, 503, 504) or attempt == 4:
-                raise RuntimeError(f"{url}: HTTP {exc.code}") from exc
+                raise RuntimeError(f"{url}: HTTP {exc.code} {exc.read(500)!r}") from exc
             last = exc
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
             if attempt == 4:
@@ -139,18 +139,24 @@ def main():
         ("current", body),
     ]
     for label, request_body in variants:
-        if api4_dns_unavailable:
-            products = post_json(CATEGORY_GOODS_FALLBACK, request_body)
-        else:
-            try:
-                products = post_json(CATEGORY_GOODS, request_body)
-            except RuntimeError as exc:
-                message = str(exc).lower()
-                if not any(term in message for term in ("name or service not known", "temporary failure in name resolution", "getaddrinfo failed", "nodename nor servname")):
-                    raise
-                api4_dns_unavailable = True
-                print("GGSEL api4 DNS unavailable; retrying product catalog through api.ggsel.com", file=sys.stderr)
+        try:
+            if api4_dns_unavailable:
                 products = post_json(CATEGORY_GOODS_FALLBACK, request_body)
+            else:
+                try:
+                    products = post_json(CATEGORY_GOODS, request_body)
+                except RuntimeError as exc:
+                    message = str(exc).lower()
+                    if not any(term in message for term in ("name or service not known", "temporary failure in name resolution", "getaddrinfo failed", "nodename nor servname")):
+                        raise
+                    api4_dns_unavailable = True
+                    print("GGSEL api4 DNS unavailable; retrying product catalog through api.ggsel.com", file=sys.stderr)
+                    products = post_json(CATEGORY_GOODS_FALLBACK, request_body)
+        except RuntimeError as exc:
+            if "HTTP 422" not in str(exc):
+                raise
+            print(f"Category rejected, checking scoped search: {exc}")
+            break
         if not isinstance(products, dict) or not isinstance(products.get("data"), dict):
             raise RuntimeError("GGSEL product catalog returned an invalid response")
         items = products["data"].get("items")
