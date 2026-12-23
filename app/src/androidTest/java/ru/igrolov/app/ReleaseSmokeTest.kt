@@ -125,8 +125,14 @@ class ReleaseSmokeTest {
         val prefs=context.getSharedPreferences("tracked_products",0)
         val steamId="76561198000000000"
         val profile=WishlistProfile(steamId,"Namtar","https://steamcommunity.com/profiles/$steamId/",listOf(
-            WishlistGame(281990,"Stellaris","900 руб.","1 800 руб.",50,750.0)
+            WishlistGame(281990,"Stellaris","900 руб.","1 800 руб.",50,358.0)
         ),System.currentTimeMillis())
+        // A legacy profile minimum may belong to a soundtrack. Only the scoped check is current.
+        val key = OfferPriceCache.key(281990, ManualSearchSettings.read(context),
+            GameRuleStore.read(context, "Stellaris"), IgnoredStore.ids(context), CatalogPageSettings.pages(context),
+            ManualSearchSettings.games(context).firstOrNull { it.appId == 281990 }?.aliases.orEmpty())
+        val now = System.currentTimeMillis()
+        OfferPriceCacheStore.update(context, key, mapOf("Plati" to 750.0), emptySet(), now, now, "")
         val friendId="76561198000000001"
         val friend=WishlistProfile(friendId,"Friend",friendId,listOf(WishlistGame(730,"Counter-Strike 2","Бесплатно")),System.currentTimeMillis())
         prefs.edit().putString("wishlist_profiles",SteamWishlist.encodeProfiles(listOf(profile,friend)))
@@ -150,6 +156,8 @@ class ReleaseSmokeTest {
         if (!device.hasObject(By.text("750,00 ₽"))) {
             UiTestScroll.reveal(compose,"750,00 ₽")
         }
+        compose.onNodeWithText("750,00 ₽").assertIsDisplayed()
+        compose.onNodeWithText("358,00 ₽").assertDoesNotExist()
         UiTestScroll.reveal(compose, "900 ₽")
         compose.onNodeWithText("900 ₽").assertIsDisplayed()
         // Compose's text matcher confirms the discount note is rendered; UIAutomator
