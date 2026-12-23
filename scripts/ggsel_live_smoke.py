@@ -200,7 +200,10 @@ def main():
                 break
         return (
             re.fullmatch(r"[0-9]{4,12}", product_id) is not None
-            and forbidden == 0
+            and (forbidden == 0 or ("forbidden_type" not in item and item.get("is_active") is True
+                 and item.get("is_preorder") is False and item.get("is_sku") is False
+                 and "price_wmr_for_one" in item))
+            and not item.get("is_sku", False)
             and price_value is not None
             and item.get("is_active", True) is not False
             and not bool(item.get("is_preorder", False))
@@ -211,7 +214,7 @@ def main():
     compatible = [item for item in matching if app_compatible(item)]
     if matching:
         sample = matching[0]
-        fields = ("id_goods", "name", "forbidden_type", "price_for_one_rub", "price_rub_for_one", "price_rub", "price_for_one_wmr", "price_wmr_for_one", "price_wmr", "price", "is_active", "is_preorder", "options_check", "options", "url")
+        fields = ("is_sku", "id_goods", "name", "forbidden_type", "price_for_one_rub", "price_rub_for_one", "price_rub", "price_for_one_wmr", "price_wmr_for_one", "price_wmr", "price", "is_active", "is_preorder", "options_check", "options", "url")
         print("GGSEL live Stellaris item keys: " + ", ".join(sorted(sample.keys())))
         print("GGSEL live Stellaris sample: " + json.dumps({key: sample.get(key) for key in fields if key in sample}, ensure_ascii=False))
     print(f"GGSEL live search fallback: {len(search_items)} rows, {len(matching)} Stellaris rows, {len(compatible)} app-compatible active priced rows")

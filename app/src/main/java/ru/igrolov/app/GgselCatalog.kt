@@ -105,7 +105,12 @@ object GgselCatalog {
             val productId = item.optString("id_goods")
             val title = item.optString("name").trim()
             if (!productId.matches(Regex("[0-9]{4,12}")) || title.isBlank()) continue
-            if (!item.has("forbidden_type") || item.optInt("forbidden_type", -1) != 0) continue
+            // The RUB feed omits forbidden_type for with_forbidden=false.
+            if (item.has("forbidden_type")) {
+                if (item.optInt("forbidden_type", -1) != 0) continue
+            } else if (!item.optBoolean("is_active") || item.optBoolean("is_preorder", true) ||
+                item.optBoolean("is_sku", true) || !item.has("price_wmr_for_one")) continue
+            if (item.optBoolean("is_sku")) continue
             if ((item.has("is_active") && !item.optBoolean("is_active")) ||
                 item.optBoolean("is_preorder") || item.optBoolean("options_check") ||
                 (item.optJSONArray("options")?.length() ?: 0) > 0) continue

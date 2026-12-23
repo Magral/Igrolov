@@ -68,4 +68,13 @@ class GgselCatalogTest {
         assertEquals("Регион РФ не подтвержден", offer.rfStatus)
         assertFalse(OfferRules.eligible(offer, "Игра", "Key", null))
     }
+
+    @Test fun rubFeedRequiresActiveFixedGoods() {
+        val root = JSONObject("""{"items":[{"id_goods":123456,"name":"Stellaris Steam Key RU",
+            "price_wmr_for_one":450,"is_active":true,"is_preorder":false,"is_sku":false}]}""")
+        val game = ManualGameReference.Game("Stellaris", 281990)
+        assertEquals(1, GgselCatalog.offers(root,game).size)
+        root.getJSONArray("items").getJSONObject(0).put("is_sku",true)
+        assertEquals(0, GgselCatalog.offers(root,game).size)
+    }
 }
