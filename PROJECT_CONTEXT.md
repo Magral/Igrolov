@@ -93,16 +93,16 @@
 
 <!-- AUTO_CONTEXT_START -->
 ### Автоматически проверенные данные GitHub
-- Обновлено (UTC): 2026-12-23T12:01:29.538Z
+- Обновлено (UTC): 2026-12-23T12:04:48.934Z
 - Ветка: `main`.
-- HEAD: [`07adc69f6def`](https://github.com/Magral/Igrolov/commit/07adc69f6defd1d70256f6f2bb9433720de3b45d).
+- HEAD: [`5c7bb76b18a9`](https://github.com/Magral/Igrolov/commit/5c7bb76b18a95bbaa84672b144e09a69619def40).
 - Последний опубликованный стабильный GitHub Release: [v1.12.1](https://github.com/Magral/Igrolov/releases/tag/v1.12.1); APK-файлы: есть вложение APK.
 
 Последние коммиты (сообщения коммитов, не подтверждение тестирования):
+- [5c7bb76](https://github.com/Magral/Igrolov/commit/5c7bb76b18a95bbaa84672b144e09a69619def40) — release: Игролов 1.13.0 — резервный поиск GGSEL при HTTP 422
 - [07adc69](https://github.com/Magral/Igrolov/commit/07adc69f6defd1d70256f6f2bb9433720de3b45d) — release: Игролов 1.13.0 — поиск Plati, GGSEL и проверка изданий
 - [11c0a34](https://github.com/Magral/Igrolov/commit/11c0a34c02c5d841a1c09b722554c248468ac04c) — release: Игролов 1.12.1 — согласовать проверку версии при обновлении
 - [371925b](https://github.com/Magral/Igrolov/commit/371925be8c567d22ff7872315bbb8eb7cf13a7a4) — release: Игролов 1.12.1 — отмена устаревших загрузок обложек
-- [bf17ab7](https://github.com/Magral/Igrolov/commit/bf17ab79bf4f40933c0dd6024fb1c9cfd0645a1e) — fix: cancel obsolete artwork fallback jobs (#11)
 <!-- AUTO_CONTEXT_END -->
 
 
