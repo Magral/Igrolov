@@ -93,16 +93,16 @@
 
 <!-- AUTO_CONTEXT_START -->
 ### Автоматически проверенные данные GitHub
-- Обновлено (UTC): 2026-12-23T14:03:57.351Z
+- Обновлено (UTC): 2026-12-23T14:11:58.559Z
 - Ветка: `main`.
-- HEAD: [`0adf15ba5349`](https://github.com/Magral/Igrolov/commit/0adf15ba53497253f77fff765f8415d6ba9f844b).
+- HEAD: [`db2234ce0e4f`](https://github.com/Magral/Igrolov/commit/db2234ce0e4f60a3c6c693bed2162d5535e01c08).
 - Последний опубликованный стабильный GitHub Release: [v1.13.0](https://github.com/Magral/Igrolov/releases/tag/v1.13.0); APK-файлы: есть вложение APK.
 
 Последние коммиты (сообщения коммитов, не подтверждение тестирования):
+- [db2234c](https://github.com/Magral/Igrolov/commit/db2234ce0e4f60a3c6c693bed2162d5535e01c08) — release: Игролов 1.14.0 — сохранить доступ к навигации при вводе и выборе игры
 - [0adf15b](https://github.com/Magral/Igrolov/commit/0adf15ba53497253f77fff765f8415d6ba9f844b) — release: Игролов 1.14.0 — проверить приоритет подтверждённой цены при обновлении
 - [eb4c60a](https://github.com/Magral/Igrolov/commit/eb4c60a1a5ab5ded0ea74f935833d4e2de64f170) — release: Игролов 1.14.0 «Пульс» — новая тема и навигация, проверка цен игр
 - [4b0d170](https://github.com/Magral/Igrolov/commit/4b0d170845843e3de8f262c31933cc57b51a5668) — release: Игролов 1.13.0 — проверить обновление до кода 213
-- [c9a6d32](https://github.com/Magral/Igrolov/commit/c9a6d32d429c34c8977ce4a5641f7ed494b2f086) — release: Игролов 1.13.0 — поддержать активные товары нового формата GGSEL
 <!-- AUTO_CONTEXT_END -->
 
 
