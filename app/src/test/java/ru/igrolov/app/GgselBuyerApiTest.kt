@@ -25,7 +25,7 @@ class GgselBuyerApiTest {
                     assertEquals(281990,body.getInt("digi_catalog"))
                     assertEquals("en",body.getString("lang"))
                     assertEquals("stellaris",body.getString("url"))
-                    assertEquals("wmr",body.getString("currency"))
+                    assertEquals("rub",body.getString("currency"))
                     assertEquals("Steam",body.getJSONArray("platforms").getString(0))
                     JSONObject("""{"items":[
                         {"id_goods":123456,"url":"stellaris-key-ru","name":"Stellaris Steam Key РФ","forbidden_type":0,"price_for_one_wmr":"499.90","is_preorder":false,"options_check":false,"options":[]},
@@ -156,7 +156,7 @@ class GgselBuyerApiTest {
             when(url) {
                 GgselBuyerApi.CATEGORY_QUERY_URL -> JSONObject("""{"data":[{"name":"Stellaris","url":"stellaris"}]}""")
                 GgselBuyerApi.CATEGORY_GOODS_URL -> throw java.io.IOException("GGSEL HTTP 404")
-                GgselBuyerApi.CATEGORY_GOODS_FALLBACK_URL -> JSONObject("""{"data":{"items":[]}}""")
+                GgselBuyerApi.CATEGORY_GOODS_FALLBACK_URL -> throw java.io.IOException("GGSEL HTTP 422")
                 GgselBuyerApi.CATEGORY_SEARCH_URL -> JSONObject("""{"data":{"items":[
                     {"id_goods":445566,"url":"stellaris-steam-gift","name":"Stellaris Steam Gift РФ","forbidden_type":0,"price_for_one_wmr":"599","is_preorder":false,"options_check":false,"options":[]}
                 ]}}""")

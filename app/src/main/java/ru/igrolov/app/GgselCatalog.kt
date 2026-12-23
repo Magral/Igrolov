@@ -81,7 +81,10 @@ object GgselCatalog {
     }
 
     private fun price(item: JSONObject): Double? {
-        val raw = item.optString("price_for_one_wmr")
+        val raw = item.optString("price_for_one_rub")
+            .ifBlank { item.optString("price_rub_for_one") }
+            .ifBlank { item.optString("price_rub") }
+            .ifBlank { item.optString("price_for_one_wmr") }
             .ifBlank { item.optString("price_wmr_for_one") }
             .ifBlank { item.optString("price_wmr") }
             .ifBlank { item.optString("price") }

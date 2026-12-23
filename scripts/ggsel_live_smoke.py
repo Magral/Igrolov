@@ -129,7 +129,7 @@ def main():
         "content_type_ids": [], "search_after": [], "with_filters": False,
         "is_preorders": False, "ab_test_without_emoji": True,
         "sort": "sortByRec", "query_string": "", "with_forbidden": False,
-        "min_price": "", "max_price": "", "currency": "wmr",
+        "min_price": "", "max_price": "", "currency": "rub",
         "lang": "en", "platforms": ["Steam"], "page": 1,
     }
     api4_dns_unavailable = False
@@ -171,7 +171,7 @@ def main():
         "limit": 60, "search_after": [], "is_preorders": False,
         "with_filters": True, "with_categories": False, "sort": "sortByPriceUp",
         "content_type_ids": [48, 2], "with_forbidden": False,
-        "min_price": "", "max_price": "", "currency": "wmr",
+        "min_price": "", "max_price": "", "currency": "rub",
         "lang": "en", "platforms": ["Steam"],
     }
     search_results = post_json(CATEGORY_SEARCH_FALLBACK, search_body)
@@ -189,7 +189,7 @@ def main():
         except (TypeError, ValueError):
             forbidden = -1
         price_value = None
-        for key in ("price_for_one_wmr", "price_wmr_for_one", "price_wmr", "price"):
+        for key in ("price_for_one_rub", "price_rub_for_one", "price_rub", "price_for_one_wmr", "price_wmr_for_one", "price_wmr", "price"):
             raw = str(item.get(key, "")).replace(" ", "").replace(",", ".")
             try:
                 parsed = float(raw)
@@ -211,7 +211,7 @@ def main():
     compatible = [item for item in matching if app_compatible(item)]
     if matching:
         sample = matching[0]
-        fields = ("id_goods", "name", "forbidden_type", "price_for_one_wmr", "price_wmr_for_one", "price_wmr", "price", "is_active", "is_preorder", "options_check", "options", "url")
+        fields = ("id_goods", "name", "forbidden_type", "price_for_one_rub", "price_rub_for_one", "price_rub", "price_for_one_wmr", "price_wmr_for_one", "price_wmr", "price", "is_active", "is_preorder", "options_check", "options", "url")
         print("GGSEL live Stellaris item keys: " + ", ".join(sorted(sample.keys())))
         print("GGSEL live Stellaris sample: " + json.dumps({key: sample.get(key) for key in fields if key in sample}, ensure_ascii=False))
     print(f"GGSEL live search fallback: {len(search_items)} rows, {len(matching)} Stellaris rows, {len(compatible)} app-compatible active priced rows")
