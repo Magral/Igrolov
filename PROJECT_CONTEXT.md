@@ -93,16 +93,16 @@
 
 <!-- AUTO_CONTEXT_START -->
 ### Автоматически проверенные данные GitHub
-- Обновлено (UTC): 2026-12-23T12:05:45.366Z
+- Обновлено (UTC): 2026-12-23T12:07:26.196Z
 - Ветка: `main`.
-- HEAD: [`0cf563e67c4f`](https://github.com/Magral/Igrolov/commit/0cf563e67c4f73a6f0d96e0c9c238aff6a5d6e2c).
+- HEAD: [`56ddb49e4a7e`](https://github.com/Magral/Igrolov/commit/56ddb49e4a7eea83fa4fda22993722746d268075).
 - Последний опубликованный стабильный GitHub Release: [v1.12.1](https://github.com/Magral/Igrolov/releases/tag/v1.12.1); APK-файлы: есть вложение APK.
 
 Последние коммиты (сообщения коммитов, не подтверждение тестирования):
+- [56ddb49](https://github.com/Magral/Igrolov/commit/56ddb49e4a7eea83fa4fda22993722746d268075) — release: Игролов 1.13.0 — обновить валюту каталога GGSEL
 - [0cf563e](https://github.com/Magral/Igrolov/commit/0cf563e67c4f73a6f0d96e0c9c238aff6a5d6e2c) — release: Игролов 1.13.0 — обновить валюту каталога GGSEL
 - [5c7bb76](https://github.com/Magral/Igrolov/commit/5c7bb76b18a95bbaa84672b144e09a69619def40) — release: Игролов 1.13.0 — резервный поиск GGSEL при HTTP 422
 - [07adc69](https://github.com/Magral/Igrolov/commit/07adc69f6defd1d70256f6f2bb9433720de3b45d) — release: Игролов 1.13.0 — поиск Plati, GGSEL и проверка изданий
-- [11c0a34](https://github.com/Magral/Igrolov/commit/11c0a34c02c5d841a1c09b722554c248468ac04c) — release: Игролов 1.12.1 — согласовать проверку версии при обновлении
 <!-- AUTO_CONTEXT_END -->
 
 
