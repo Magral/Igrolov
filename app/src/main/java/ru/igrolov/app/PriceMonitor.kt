@@ -524,30 +524,22 @@ object CatalogCheck {
             }
         }
         val response = root ?: error("Нет ответа каталога")
-        var rawCount = 0
-        if (true) {
-            if (response.optInt("retval",0) != 0) error(response.optString("retdesc", "Ошибка API"))
-            val result = response.optJSONObject("result")
-            val raw = response.optJSONObject("items")?.optJSONArray("item")
-                ?: response.optJSONArray("items") ?: result?.optJSONArray("items")
-                ?: if(result?.optInt("total",-1)==0) JSONArray() else error("Неполный ответ каталога")
-            rawCount = raw.length()
-            for (i in 0 until raw.length()) {
-                val item = raw.optJSONObject(i) ?: continue
-                val id = item.optString("id",item.optString("id_goods",""))
-                val title = item.optString("name","").trim()
-                val p = item.optString("price_rur", "").ifBlank { item.optString("price_rub", "") }
-                    .ifBlank { item.optString("price", "") }.replace(',', '.').replace(" ", "").toDoubleOrNull()
-                if (!id.matches(Regex("[0-9]{4,12}")) || title.isEmpty() || p == null || !p.isFinite() || p <= 0) continue
-                val type = terms.firstNotNullOfOrNull {ManualOfferClassifier.titleType(title,it)} ?: continue
-                if (seen.add(id)) {
-                    offers.add(Offer(id,title,p,type,OfferRules.rfStatus(title),OfferRules.editionType(title,name)))
-                    sellers[id]=item.optString("seller_id")
-                }
+        if (response.optInt("retval",0) != 0) error(response.optString("retdesc", "Ошибка API"))
+        val raw = CatalogPagination.items(response)
+        for (i in 0 until raw.length()) {
+            val item = raw.optJSONObject(i) ?: continue
+            val id = CatalogPagination.productId(item)
+            val title = CatalogPagination.title(item)
+            val p = item.optString("price_rur", "").ifBlank { item.optString("price_rub", "") }
+                .ifBlank { item.optString("price", "") }.replace(',', '.').replace(" ", "").toDoubleOrNull()
+            if (!id.matches(Regex("[0-9]{4,12}")) || title.isEmpty() || p == null || !p.isFinite() || p <= 0) continue
+            val type = terms.firstNotNullOfOrNull {ManualOfferClassifier.titleType(title,it)} ?: continue
+            if (seen.add(id)) {
+                offers.add(Offer(id,title,p,type,OfferRules.rfStatus(title),OfferRules.editionType(title,name)))
+                sellers[id]=item.optString("seller_id")
             }
         }
-        val totalPages=response.optJSONObject("result")?.optInt("total_pages",0)?.takeIf {it>0}
-        if(rawCount==0 || (totalPages!=null && page>=totalPages) || (totalPages==null && rawCount<100))break
+        if (!CatalogPagination.hasNext(response, page)) break
         }
         return Snapshot(offers.distinctBy {it.id},sellers)
     }

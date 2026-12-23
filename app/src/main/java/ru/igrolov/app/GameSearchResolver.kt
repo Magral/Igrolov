@@ -7,6 +7,7 @@ import java.util.Locale
 object GameSearchResolver {
     data class Candidate(val appId: Int, val name: String, val aliases: List<String> = emptyList())
     val seeds = listOf(
+        Candidate(1771300,"Kingdom Come: Deliverance II",listOf("Kingdom Come Deliverance 2","Kingdom Come 2","KCD2","KCD 2")),
         Candidate(281990,"Stellaris",listOf("Стелларис")),
         Candidate(289070,"Sid Meier's Civilization VI",listOf("Civilization VI","Civilization 6","Civ 6","Цивилизация 6","Цива 6")),
         Candidate(8930,"Sid Meier's Civilization V",listOf("Civilization V","Civilization 5","Civ 5","Цивилизация 5")),

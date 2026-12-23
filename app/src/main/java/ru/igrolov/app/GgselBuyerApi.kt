@@ -71,7 +71,7 @@ object GgselBuyerApi {
         }
         if (!active()) return emptyList()
         val catalogOffers = GgselCatalog.offers(catalogProducts, game)
-        if (catalogOffers.isNotEmpty() && editionSearchTerms.isEmpty()) return catalogOffers
+        // Recommended goods can omit cheaper offers returned by the price-sorted endpoint.
 
         // The public category endpoint can return an empty items array even when the page
         // advertises active goods. For edition searches, also query each exact edition

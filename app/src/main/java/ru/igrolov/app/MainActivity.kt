@@ -311,32 +311,23 @@ class MainActivity : ComponentActivity() {
                 }
                 val root = getCatalogJson("https://api.digiseller.com/api/products/search2?$params", active)
                 run {
-                    val result = root.optJSONObject("result")
                     val retval = root.optInt("retval", 0)
                     if (retval != 0) error(root.optString("retdesc", "Ошибка API: $retval"))
-                    val rawItems = root.optJSONObject("items")?.optJSONArray("item")
-                        ?: root.optJSONArray("items")
-                        ?: result?.optJSONArray("items")
-                    if (rawItems == null) {
-                        val total = result?.optInt("total", 0) ?: 0
-                        if (total > 0) error("Каталог нашёл $total товаров, но изменил формат ответа")
-                    } else {
-                        for (i in 0 until rawItems.length()) {
-                            val item = rawItems.optJSONObject(i) ?: continue
-                            val id = item.optString("id", item.optString("id_goods", ""))
-                            val name = item.optString("name", "").trim()
-                            val priceText = item.optString("price_rur", "")
-                                .ifBlank { item.optString("price_rub", "") }
-                                .ifBlank { item.optString("price", "") }
-                            val price = priceText.replace(',', '.').replace(" ", "").toDoubleOrNull()
-                            if (!id.matches(Regex("[0-9]{4,12}")) || name.isBlank() || price == null || !price.isFinite() || price <= 0) continue
-                            val type = (listOf(query)+reference.aliases).firstNotNullOfOrNull {ManualOfferClassifier.titleType(name,it)} ?: continue
-                            if (seenIds.add(id)) {
-                                found.add(Offer(id, name, price, type, OfferRules.rfStatus(name), OfferRules.editionType(name, query)))
-                                sellerIds[id] = item.optString("seller_id")
-                            }
+                    val rawItems = CatalogPagination.items(root)
+                    for (i in 0 until rawItems.length()) {
+                        val item = rawItems.optJSONObject(i) ?: continue
+                        val id = CatalogPagination.productId(item)
+                        val name = CatalogPagination.title(item)
+                        val priceText = item.optString("price_rur", "")
+                            .ifBlank { item.optString("price_rub", "") }
+                            .ifBlank { item.optString("price", "") }
+                        val price = priceText.replace(',', '.').replace(" ", "").toDoubleOrNull()
+                        if (!id.matches(Regex("[0-9]{4,12}")) || name.isBlank() || price == null || !price.isFinite() || price <= 0) continue
+                        val type = (listOf(query)+reference.aliases).firstNotNullOfOrNull {ManualOfferClassifier.titleType(name,it)} ?: continue
+                        if (seenIds.add(id)) {
+                            found.add(Offer(id, name, price, type, OfferRules.rfStatus(name), OfferRules.editionType(name, query)))
+                            sellerIds[id] = item.optString("seller_id")
                         }
-
                     }
                 }
                 if (active()) runOnUiThread {
@@ -359,7 +350,7 @@ class MainActivity : ComponentActivity() {
                     if (CatalogRetryPolicy.isSourceTransportFailure(path, requestFailed = true)) detailFailures.incrementAndGet()
                     null
                 }
-            }.enrich(sorted, sellerIds, reference = reference,
+            }.enrich(sorted, sellerIds, reference = reference, selectedEdition = selectedEdition?.name,
                 active = { active() },
                 progress = { checked, total ->
                     if (active()) runOnUiThread {
@@ -385,9 +376,10 @@ class MainActivity : ComponentActivity() {
                             .entries.joinToString("&") { (k, v) -> "${URLEncoder.encode(k, "UTF-8")}=${URLEncoder.encode(v, "UTF-8")}" }
                         val root = getCatalogJson("https://api.digiseller.com/api/products/search2?$params", active)
                         if (root.optInt("retval", 0) == 0) {
-                            val result = root.optJSONObject("result")
-                            val raw = root.optJSONObject("items")?.optJSONArray("item") ?: root.optJSONArray("items") ?: result?.optJSONArray("items")
-                            val titles = if (raw == null) emptyList() else (0 until raw.length()).mapNotNull { raw.optJSONObject(it)?.optString("name")?.takeIf { it.isNotBlank() } }
+                            val raw = CatalogPagination.items(root)
+                            val titles = (0 until raw.length()).mapNotNull {
+                                raw.optJSONObject(it)?.let(CatalogPagination::title)?.takeIf(String::isNotBlank)
+                            }
                             aliasSuggestions = CatalogAliasResolver.suggestions(core, titles)
                         }
                     }
@@ -2050,7 +2042,15 @@ class MainActivity : ComponentActivity() {
                             ).joinToString(" · ") + "."
                         else " Подтверждённые цены не найдены."
                     } else ""
-                    searchMessage = summary
+                    searchMessage = summary + if (finished && !cancelled) {
+                        val sources = listOf("Plati", "GGSEL").joinToString(" · ") { source ->
+                            val count = results.count { it.marketplace == source }
+                            "$source $count" + if (source in failedSources) " (ошибка)" else ""
+                        }
+                        val region = results.count { it.rfStatus == "РФ исключена" }
+                        val unknown = results.count { !it.priceVerified }
+                        "\nПосле отбора по изданию: $sources. РФ исключена: $region. Цена не подтверждена: $unknown."
+                    } else ""
                 }
                 if (finished) onFinished?.invoke()
             }

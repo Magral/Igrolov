@@ -15,7 +15,7 @@ object ManualPurchaseProof {
     }
     fun options(product: JSONObject)=rows(product.opt("options"))
     private fun normalized(value: String)=OfferRules.normalize(value).replace(Regex("[^\\p{L}\\p{N}]+")," ").trim()
-    fun plan(product: JSONObject, canonical: String): Plan {
+    fun plan(product: JSONObject, canonical: String, edition: String? = null): Plan {
         val pairs=mutableListOf<String>(); val labels=mutableListOf<String>(); var gameSelected=false; var russiaSelected=false
         for(option in options(product)) {
             val type=option.optString("type").lowercase()
@@ -29,7 +29,11 @@ object ManualPurchaseProof {
                     normalized(it.optString("text")) in setOf("россия","рф","russia","russian federation","ru","россия рф")
                 }.singleOrNull()
                 listOf("издани","верси","edition","игр","game","продукт","product").any { it in question } -> visible.filter {
-                    normalized(it.optString("text")) in setOf(normalized(canonical), normalized("$canonical Standard Edition"),"standard","standard edition","стандартное издание","базовая игра")
+                    if (edition != null && normalized(edition) != normalized(canonical)) {
+                        val label = normalized(it.optString("text"))
+                        val suffix = normalized(edition).removePrefix(normalized(canonical) + " ")
+                        label == normalized(edition) || (label == suffix && suffix.endsWith(" edition"))
+                    } else normalized(it.optString("text")) in setOf(normalized(canonical), normalized("$canonical Standard Edition"),"standard","standard edition","стандартное издание","базовая игра")
                 }.singleOrNull()
                 else -> null
             } ?: return Plan(pairs,labels,false)
@@ -45,10 +49,13 @@ object ManualPurchaseProof {
         }
         return Plan(pairs,labels,true,gameSelected,russiaSelected)
     }
-    fun inspect(product: JSONObject?, canonical: String, request: (String)->JSONObject?): Proof {
+    fun inspect(product: JSONObject?, canonical: String, request: (String)->JSONObject?): Proof =
+        inspect(product, canonical, null, request)
+
+    fun inspect(product: JSONObject?, canonical: String, edition: String?, request: (String)->JSONObject?): Proof {
         if(product==null || product.optInt("is_available",-1)!=1) return Proof(null,false,"Наличие не подтверждено")
         if(product.optString("collection")=="unit" || product.optInt("pwyw")==1 || product.optInt("options_check")==1) return Proof(null,true,"Цена требует проверки продавцом")
-        val plan=plan(product,canonical)
+        val plan=plan(product,canonical,edition)
         if(!plan.valid) return Proof(null,true,"Вариант и цена не подтверждены")
         if(plan.pairs.isEmpty()) {
             // Some sellers advertise an edition selector but omit its data in the public card.

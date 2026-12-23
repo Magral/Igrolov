@@ -91,4 +91,17 @@ class ManualPurchaseProofTest {
         val p=card().put("name","Stellaris Steam Gift · Выбор издания")
         assertNull(ManualPurchaseProof.inspect(p,"Stellaris") {null}.price)
     }
+
+    @Test fun selectedRoyalPriceNeverDefaultsToStandard() {
+        val base = "Kingdom Come: Deliverance II"
+        val royal = "$base Royal Edition"
+        val p = card().put("options",org.json.JSONArray("""[
+            {"id":13,"label":"Издание","type":"radio","variants":[
+                {"value":21,"text":"Standard Edition","default":1},
+                {"value":22,"text":"Royal Edition"}]}]"""))
+        assertEquals(listOf("13:22"), ManualPurchaseProof.plan(p,base,royal).pairs)
+        assertFalse(ManualPurchaseProof.plan(p,base,"$base Gold Edition").valid)
+        assertTrue(ManualContentRules.matchesSelectedSteamEdition("Kingdom Come Deliverance 2 Royal Edition Steam Key",base,royal))
+        assertFalse(ManualContentRules.matchesSelectedSteamEdition("Kingdom Come Deliverance Royal Edition Steam Key",base,royal))
+    }
 }

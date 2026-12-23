@@ -86,9 +86,14 @@ object ManualContentRules {
         val titleWords = words(title)
         val canonicalWords = words(canonical)
         if (canonicalWords.isEmpty()) return false
-        val start = titleWords.windowed(canonicalWords.size).indexOfFirst { it == canonicalWords }
-        if (start < 0) return false
-        val suffix = titleWords.drop(start + canonicalWords.size)
+        val known = GameSearchResolver.seeds.firstOrNull {
+            GameSearchResolver.normalized(it.name) == GameSearchResolver.normalized(canonical)
+        }
+        val suffix = (listOf(canonical) + known?.aliases.orEmpty()).firstNotNullOfOrNull { name ->
+            val tokens = words(name)
+            val start = titleWords.windowed(tokens.size).indexOfFirst { it == tokens }
+            if (start < 0) null else titleWords.drop(start + tokens.size)
+        } ?: return false
         val selectedSuffix = editionSuffix(editionName, canonicalWords)
         if (selectedSuffix.isNotEmpty()) {
             val acceptedSuffixes = editionPhraseVariants(selectedSuffix)
@@ -125,7 +130,10 @@ object ManualContentRules {
     }
 
     fun marketplaceEditionSearchQueries(canonical: String, editionName: String): List<String> =
-        (listOf(editionName) + localizedEditionAliases(canonical, editionName))
+        (listOf(editionName) + localizedEditionAliases(canonical, editionName) +
+            if (GameSearchResolver.normalized(canonical) == "kingdom come deliverance 2" &&
+                GameSearchResolver.normalized(editionName) == "kingdom come deliverance 2 royal edition")
+                listOf("KCD2 Royal Edition", "Kingdom Come 2 Royal Edition") else emptyList())
             .map(String::trim).filter(String::isNotBlank)
             .distinctBy(GameSearchResolver::normalized)
 

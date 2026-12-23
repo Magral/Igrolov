@@ -31,6 +31,7 @@ class GgselBuyerApiTest {
                         {"id_goods":123456,"url":"stellaris-key-ru","name":"Stellaris Steam Key РФ","forbidden_type":0,"price_for_one_wmr":"499.90","is_preorder":false,"options_check":false,"options":[]},
                         {"id_goods":123457,"name":"Stellaris Steam Key РФ","forbidden_type":0,"price_for_one_wmr":"1","is_preorder":true,"options_check":false,"options":[]}] }""")
                 }
+                GgselBuyerApi.CATEGORY_SEARCH_URL -> JSONObject("""{"items":[]}""")
                 else -> error("Unexpected GGSEL endpoint: $path")
             }
         },getCategoryPage={url->
@@ -38,7 +39,7 @@ class GgselBuyerApiTest {
             """<script id="__NEXT_DATA__" type="application/json">{"props":{"pageProps":{"category":{"name":"Stellaris","url":"stellaris","digi_catalog":281990}}}}</script>"""
         })
         assertEquals(listOf(GgselBuyerApi.CATEGORY_PAGE_BASE_URL+"stellaris"),pageUrls)
-        assertEquals(listOf(GgselBuyerApi.CATEGORY_QUERY_URL,GgselBuyerApi.CATEGORY_GOODS_URL),paths)
+        assertEquals(listOf(GgselBuyerApi.CATEGORY_QUERY_URL,GgselBuyerApi.CATEGORY_GOODS_URL,GgselBuyerApi.CATEGORY_SEARCH_URL),paths)
         assertEquals("https://api.ggsel.com/elastic/goods/query-categories",paths[0])
         assertEquals("https://api4.ggsel.com/elastic/goods/categories",paths[1])
         assertTrue(paths.none { "/v2/" in it })

@@ -12,6 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger
 class ManualCatalogEnricher(private val request: (String) -> JSONObject? = { CatalogApi.get(it) }) {
     fun enrich(offers: List<Offer>, sellerIds: Map<String, String>, active: () -> Boolean,
                reference: ManualGameReference.Game? = null,
+               selectedEdition: String? = null,
                progress: (Int, Int) -> Unit = { _, _ -> },
                onOffers:((List<Offer>)->Unit)?=null): List<Offer> {
         if (offers.isEmpty() || !active()) return emptyList()
@@ -49,7 +50,7 @@ class ManualCatalogEnricher(private val request: (String) -> JSONObject? = { Cat
                             val refined = ManualOfferClassifier.refine(offer, product, category)
                             if (refined != null) {
                                 val canonical = reference?.canonical ?: offer.name
-                                val proof = ManualPurchaseProof.inspect(product, canonical, request)
+                                val proof = ManualPurchaseProof.inspect(product, canonical, selectedEdition, request)
                                 var content = reference?.let { ManualContentRules.classify(product?.optString("name")?.ifBlank { offer.name } ?: offer.name,
                                     listOf(product?.optString("info"), product?.optString("add_info")).joinToString("\n"), it) } ?: refined.edition
                                 if(content == "Не подтверждено" && proof.price != null && proof.gameSelected) content="Игра"
