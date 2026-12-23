@@ -129,7 +129,7 @@ def main():
         "content_type_ids": [], "search_after": [], "with_filters": False,
         "is_preorders": False, "ab_test_without_emoji": True,
         "sort": "sortByRec", "query_string": "", "with_forbidden": False,
-        "min_price": "", "max_price": "", "currency": "rub",
+        "min_price": "", "max_price": "", "currency": "RUB",
         "lang": "en", "platforms": ["Steam"], "page": 1,
     }
     api4_dns_unavailable = False
@@ -171,7 +171,7 @@ def main():
         "limit": 60, "search_after": [], "is_preorders": False,
         "with_filters": True, "with_categories": False, "sort": "sortByPriceUp",
         "content_type_ids": [48, 2], "with_forbidden": False,
-        "min_price": "", "max_price": "", "currency": "rub",
+        "min_price": "", "max_price": "", "currency": "RUB",
         "lang": "en", "platforms": ["Steam"],
     }
     search_results = post_json(CATEGORY_SEARCH_FALLBACK, search_body)
