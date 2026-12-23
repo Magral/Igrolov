@@ -2205,6 +2205,8 @@ class MainActivity : ComponentActivity() {
                 Text("Уточните название игры", style=MaterialTheme.typography.titleSmall)
                 gameSuggestions.forEach { candidate ->
                     TextButton(onClick={
+                        keyboardController?.hide()
+                        focusManager.clearFocus()
                         selectedGame=candidate
                         selectedSteamEdition=null
                         suggestionGeneration.incrementAndGet()
@@ -2277,7 +2279,7 @@ class MainActivity : ComponentActivity() {
                         onClick = { editionFilter = edition }, label = { Text(edition) })
                 }
             }
-            OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = { if (searching) priceSearches.cancel("manual") else startCatalogSearch() },
+            Button(modifier = Modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = { if (searching) priceSearches.cancel("manual") else startCatalogSearch() },
                 enabled = searching || (query.isNotBlank() && !suggestionBusy && manualFilters.valid)) {
                 Text(if (searching) "Остановить поиск" else selectedSteamEdition?.let { "Искать ${it.name}" } ?: "Искать")
             }

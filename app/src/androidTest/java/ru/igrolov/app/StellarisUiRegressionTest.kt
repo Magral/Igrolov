@@ -75,6 +75,7 @@ class StellarisUiRegressionTest {
             .performSemanticsAction(SemanticsActions.OnClick) { it() }
         compose.waitForIdle()
         // The active tab clears focus while preserving the selected Steam game.
+        assertTrue(UiTestScroll.await(compose, 5000) { device.hasObject(By.text("Поиск")) })
         device.findObject(By.text("Поиск")).click()
         device.waitForIdle()
         UiTestScroll.reveal(compose,"Искать")
