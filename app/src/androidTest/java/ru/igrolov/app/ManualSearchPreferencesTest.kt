@@ -47,6 +47,7 @@ class ManualSearchPreferencesTest {
         open()
 
         compose.onNodeWithText("Key").performClick()
+        UiTestScroll.reveal(compose, "Только подтверждённая РФ")
         compose.onNodeWithText("Только подтверждённая РФ").performClick()
         UiTestScroll.reveal(compose, "Цена до, ₽")
         compose.onAllNodes(hasSetTextAction()).get(1).performTextReplacement("2500")

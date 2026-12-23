@@ -29,7 +29,11 @@ object UiTestScroll {
             }
             // Lazy lists expose only composed items. A real swipe advances nested and outer
             // vertical scrollers until the requested card/action enters the viewport.
-            compose.onRoot().performTouchInput { swipeUp() }
+            if (lists.fetchSemanticsNodes().isNotEmpty()) {
+                lists.onFirst().performTouchInput { swipeUp() }
+            } else {
+                compose.onRoot().performTouchInput { swipeUp() }
+            }
             compose.waitForIdle()
         }
         compose.onAllNodesWithText(text, substring = contains).onFirst().assertIsDisplayed()

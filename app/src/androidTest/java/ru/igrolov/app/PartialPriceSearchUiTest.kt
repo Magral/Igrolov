@@ -62,6 +62,7 @@ class PartialPriceSearchUiTest {
             UiTestScroll.reveal(compose,"Искать")
             compose.onNodeWithText("Искать").performSemanticsAction(SemanticsActions.OnClick) {it()}
             assertTrue(slowStarted.await(10,TimeUnit.SECONDS))
+            UiTestScroll.reveal(compose,"Результаты поиска")
             UiTestScroll.reveal(compose,"Предложения по цене ↑ · 1")
             compose.onNodeWithTag("offer-row-price:Plati:10001").assertExists()
             assertEquals("Slow card must still be blocked",1L,release.count)
