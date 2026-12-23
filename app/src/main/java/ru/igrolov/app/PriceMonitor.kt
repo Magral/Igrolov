@@ -80,7 +80,7 @@ object OfferRules {
             "vip membership", "vip pass", "car pass", "cars pass", "car pack", "cars pack", "vehicle pack", "vehicles pack", "expansion pass",
             "season pass", "battle pass", "premium add-ons", "premium addons", "deluxe upgrade", "premium upgrade",
             "add-ons bundle", "addons bundle", "upgrade", "upgrade pack", "upgrade only",
-            "dlc only", "expansion only", "expansion pack", "season ticket", "soundtrack",
+            "dlc only", "expansion only", "expansion pack", "season ticket", "soundtrack", "sound track", "ost", "саунд трек",
             "саундтрек", "artbook", "артбук", "cosmetic pack", "content pack",
             "currency pack", "starter pack", "skin pack", "car bundle", "expansions bundle", "time attack car pack", "italian passion car pack", "набор машин", "пак автомобилей", "набор дополнений", "пак дополнений",
             "отдельное дополнение", "сезонный пропуск", "дополнение отдельно", "пропуск", "доп контент"

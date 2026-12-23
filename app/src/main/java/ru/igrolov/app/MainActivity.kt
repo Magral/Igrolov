@@ -26,6 +26,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -128,45 +129,26 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         WatchScheduler.start(this)
         setContent {
-            MaterialTheme(colorScheme = lightColorScheme(
-                primary = Color(0xFF17212D),
-                onPrimary = Color.White,
-                secondary = Color(0xFF168F57),
-                onSecondary = Color.White,
-                tertiary = Color(0xFF4C5969),
-                background = Color(0xFFF4F6F8),
-                surface = Color(0xFFFFFFFF),
-                surfaceVariant = Color(0xFFEEF1F4),
-                primaryContainer = Color(0xFFFFE2A6),
-                onPrimaryContainer = Color(0xFF17212D),
-                secondaryContainer = Color(0xFFE0F4E9),
-                onSecondaryContainer = Color(0xFF155B35),
-                tertiaryContainer = Color(0xFFE9EDF1),
-                onTertiaryContainer = Color(0xFF344253),
-                outline = Color(0xFFD8DEE5),
-                outlineVariant = Color(0xFFE2E6EB),
-                onSurface = Color(0xFF17212D),
-                onSurfaceVariant = Color(0xFF566273)
-            ), typography = Typography().run {
+            MaterialTheme(colorScheme = Pulse.scheme, typography = Typography().run {
                 copy(
                     bodySmall = bodySmall.copy(fontSize = 11.sp),
                     bodyMedium = bodyMedium.copy(fontSize = 12.sp),
                     bodyLarge = bodyLarge.copy(fontSize = 13.sp),
-                    titleSmall = titleSmall.copy(fontSize = 12.sp),
-                    titleMedium = titleMedium.copy(fontSize = 14.sp),
-                    titleLarge = titleLarge.copy(fontSize = 16.sp),
+                    titleSmall = titleSmall.copy(fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+                    titleMedium = titleMedium.copy(fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+                    titleLarge = titleLarge.copy(fontSize = 22.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
                     labelSmall = labelSmall.copy(fontSize = 12.sp),
                     labelMedium = labelMedium.copy(fontSize = 13.sp),
-                    labelLarge = labelLarge.copy(fontSize = 12.sp),
+                    labelLarge = labelLarge.copy(fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
                     headlineSmall = headlineSmall.copy(fontSize = 24.sp)
                 )
             }, shapes = Shapes(
                 extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
                 small = androidx.compose.foundation.shape.RoundedCornerShape(6.dp),
-                medium = androidx.compose.foundation.shape.RoundedCornerShape(9.dp),
+                medium = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
                 large = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
                 extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
-            )) { Screen() }
+            )) { Surface(color = Pulse.canvas, contentColor = Pulse.ink) { Screen() } }
         }
     }
     private fun fetch(id:String,callback:(Tracked)->Unit) =
@@ -494,14 +476,14 @@ class MainActivity : ComponentActivity() {
         val percent = summary?.percent ?: return
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             Text("$percent%", style = MaterialTheme.typography.labelMedium, color = when (summary.tone) {
-                SteamReviewTone.POSITIVE -> Color(0xFF168F57)
-                SteamReviewTone.NEGATIVE -> Color(0xFFC13F42)
+                SteamReviewTone.POSITIVE -> Pulse.lime
+                SteamReviewTone.NEGATIVE -> Pulse.danger
                 SteamReviewTone.NEUTRAL -> MaterialTheme.colorScheme.onSurface
             })
             if (summary.tone != SteamReviewTone.NEUTRAL) {
                 Icon(painterResource(R.drawable.ic_thumb_up),
                     contentDescription = if (summary.tone == SteamReviewTone.POSITIVE) "Положительные отзывы" else "Низкий рейтинг",
-                    tint = if (summary.tone == SteamReviewTone.POSITIVE) Color(0xFF218739) else Color(0xFFC62828),
+                    tint = if (summary.tone == SteamReviewTone.POSITIVE) Pulse.lime else Pulse.danger,
                     modifier = Modifier.size(14.dp).rotate(if (summary.tone == SteamReviewTone.NEGATIVE) 180f else 0f))
             }
             Text("· ${summary.compactTotal} отзывов", style = MaterialTheme.typography.labelSmall,
@@ -811,7 +793,7 @@ class MainActivity : ComponentActivity() {
             Text("${saving.marketplace}: дешевле Steam RU на ${String.format(Locale("ru","RU"),"%.2f ₽",saving.rubles)}"+
                 if(saving.percent>0) " · ${saving.percent}%" else "",
                 modifier=Modifier.testTag("deal-saving"),style=MaterialTheme.typography.labelLarge,
-                color=Color(0xFF14633D))
+                color=Pulse.lime)
         }
     }
 
@@ -856,28 +838,28 @@ class MainActivity : ComponentActivity() {
         val clickable=if(link.isNotBlank())Modifier.clickable(role=Role.Button,
             onClickLabel="Открыть предложение $label в браузере") {openOfferPage(link)}.testTag("offer-price:$label") else Modifier
         Surface(modifier = modifier.heightIn(min = 65.dp).then(clickable),
-            color = if (highlighted) Color(0xFFE0F4E9) else Color.Transparent,
+            color = if (highlighted) Pulse.scheme.secondaryContainer else Color.Transparent,
             shape = MaterialTheme.shapes.medium,
-            border = if (highlighted) BorderStroke(1.dp, Color(0xFFB8E1C9)) else null) {
+            border = if (highlighted) BorderStroke(1.dp, Pulse.lime.copy(alpha = 0.45f)) else null) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (note == "Лучшая цена") Surface(color = Color(0xFF168F57), shape = MaterialTheme.shapes.small) {
+                if (note == "Лучшая цена") Surface(color = Pulse.lime, shape = MaterialTheme.shapes.small) {
                     Text("ЛУЧШАЯ", Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = Color.White, maxLines = 1)
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = Pulse.canvas, maxLines = 1)
                 }
-                Text(label, style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), maxLines = 1, color = Color(0xFF17212D))
-                if(deliveryType in setOf("Gift","Key"))Surface(shape=MaterialTheme.shapes.small,border=BorderStroke(1.dp,Color(0xFF8995A3)),color=Color.Transparent) {
-                    Text(deliveryType,Modifier.padding(horizontal=5.dp,vertical=1.dp).testTag("delivery:$label"),style=MaterialTheme.typography.labelSmall,color=Color(0xFF17212D))
+                Text(label, style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), maxLines = 1, color = Pulse.ink)
+                if(deliveryType in setOf("Gift","Key"))Surface(shape=MaterialTheme.shapes.small,border=BorderStroke(1.dp,Pulse.muted),color=Color.Transparent) {
+                    Text(deliveryType,Modifier.padding(horizontal=5.dp,vertical=1.dp).testTag("delivery:$label"),style=MaterialTheme.typography.labelSmall,color=Pulse.ink)
                 }
-                Text(price, style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                Text(price, color = if (highlighted) Pulse.lime else Pulse.ink, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                     textDecoration=if(link.isNotBlank())TextDecoration.Underline else TextDecoration.None),
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if(checkCaption.isNotBlank())Text(checkCaption,style=MaterialTheme.typography.labelSmall.copy(fontSize=10.sp),
                     color=MaterialTheme.colorScheme.onSurfaceVariant,maxLines=2,overflow=TextOverflow.Ellipsis,
                     modifier=Modifier.testTag("price-freshness:$label"))
-                if (note != null && note != "Лучшая цена") Surface(color = Color(0xFFFFE4AA), shape = MaterialTheme.shapes.small) {
+                if (note != null && note != "Лучшая цена") Surface(color = Pulse.lime, shape = MaterialTheme.shapes.small) {
                     Text(note, Modifier.padding(horizontal = 4.dp, vertical = 1.dp), style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-                        color = Color(0xFF17212D), maxLines = 1)
+                        color = Pulse.canvas, maxLines = 1)
                 }
             }
         }
@@ -963,13 +945,13 @@ class MainActivity : ComponentActivity() {
         }
         val platiPrice = marketplacePrices?.platiMinimum ?: cachedPrices?.plati?.price
         val ggselPrice = marketplacePrices?.ggselMinimum ?: cachedPrices?.ggsel?.price
-        OutlinedCard(Modifier.fillMaxWidth(), border = BorderStroke(1.dp, Color(0xFFDCE2E8)),
+        OutlinedCard(Modifier.fillMaxWidth(), border = BorderStroke(1.dp, Pulse.line),
             shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-            colors = CardDefaults.outlinedCardColors(containerColor = Color.White)) {
+            colors = CardDefaults.outlinedCardColors(containerColor = Pulse.panel)) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 TextButton(onClick = onOpenSearch, modifier = Modifier.fillMaxWidth().heightIn(min = 36.dp),
                     contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp),
-                    colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFF111820))) {
+                    colors = ButtonDefaults.textButtonColors(contentColor = Pulse.ink)) {
                     Text(game.title, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
@@ -985,7 +967,7 @@ class MainActivity : ComponentActivity() {
                         SteamGenreLine(game.genres)
                         SteamFeatureBadges(game.features)
                         if(isWatched)Text("В мониторинге",style=MaterialTheme.typography.labelSmall,
-                            color=Color(0xFF17212D),modifier=Modifier.testTag("leader-watched:${game.appId}"))
+                            color=Pulse.ink,modifier=Modifier.testTag("leader-watched:${game.appId}"))
                     }
                 }
                 DealPriceStrip(
@@ -1005,29 +987,29 @@ class MainActivity : ComponentActivity() {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedButton(onClick = onSearchPrice, enabled = searchEnabled || marketplacePrices?.checking == true,
                         modifier = Modifier.weight(1f).height(36.dp), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), border = BorderStroke(1.dp, Color(0xFFD2D9E1))) {
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Pulse.line)) {
                         Text(if (marketplacePrices?.checking == true) "Стоп" else if (!marketplacePrices?.message.isNullOrBlank()) "Повторить" else "Цены",
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), maxLines = 1, color = Color(0xFF17212D))
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), maxLines = 1, color = Pulse.ink)
                     }
                     OutlinedButton(onClick = onMonitor, enabled = game.appId > 0,
                         modifier = Modifier.weight(1.45f).height(36.dp).testTag("leader-monitor:${game.appId}"),
                         contentPadding = PaddingValues(horizontal = 3.dp, vertical = 0.dp),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), border = BorderStroke(1.dp, Color(0xFFD2D9E1))) {
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Pulse.line)) {
                         Text("В мониторинг",
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
-                            color = Color(0xFF17212D), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            color = Pulse.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     OutlinedButton(onClick = onDetails, modifier = Modifier.weight(1f).height(36.dp),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
-                        border = BorderStroke(1.dp, Color(0xFFD2D9E1)), colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF17212D))) {
+                        border = BorderStroke(1.dp, Pulse.line), colors = ButtonDefaults.outlinedButtonColors(contentColor = Pulse.ink)) {
                         Text("Подробнее", style = MaterialTheme.typography.labelMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
-                            color = Color(0xFF17212D), maxLines = 1)
+                            color = Pulse.ink, maxLines = 1)
                     }
                 }
                 if (marketplacePrices?.checking == true || (cachedPrices == null && !marketplacePrices?.message.isNullOrBlank())) {
                     Text(if (marketplacePrices?.checking == true) "Ищем цены…" else "Не удалось обновить цены.", style = MaterialTheme.typography.labelSmall,
-                        color = if (marketplacePrices?.checking == true) Color(0xFF416C9A) else MaterialTheme.colorScheme.error,
+                        color = if (marketplacePrices?.checking == true) Pulse.violet else MaterialTheme.colorScheme.error,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
@@ -1163,7 +1145,7 @@ class MainActivity : ComponentActivity() {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(game.name, style = MaterialTheme.typography.titleSmall)
                     Box {
-                        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = { editionMenu = true }, enabled = !pendingWatchSaving) {
+                        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = { editionMenu = true }, enabled = !pendingWatchSaving) {
                             Text(pendingEdition?.name ?: "Основная игра", maxLines = 1)
                         }
                         DropdownMenu(expanded = editionMenu, onDismissRequest = { editionMenu = false }) {
@@ -1197,7 +1179,7 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxWidth(), enabled = !pendingWatchSaving)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf("Все", "Gift", "Key").forEach { kind ->
-                            FilterChip(colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFFFFE2A6), selectedLabelColor = Color(0xFF17212D)), selected = pendingWatchKind == kind, enabled = !pendingWatchSaving,
+                            FilterChip(colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Pulse.selected, selectedLabelColor = Pulse.ink), selected = pendingWatchKind == kind, enabled = !pendingWatchSaving,
                                 onClick = { pendingWatchKind = kind }, label = { Text(kind) })
                         }
                     }
@@ -1207,7 +1189,7 @@ class MainActivity : ComponentActivity() {
                 }
             },
             confirmButton = {
-                OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), enabled = !pendingWatchSaving, onClick = {
+                OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), enabled = !pendingWatchSaving, onClick = {
                     val amount = pendingWatchPrice.trim().replace(',', '.').toDoubleOrNull()
                     if (amount == null || !amount.isFinite() || amount <= 0) {
                         pendingWatchError = "Введите положительную цену"
@@ -1302,29 +1284,31 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun NavigationHeader(activeTab: Int, settingsOpen: Boolean,
-                                 onSettings: () -> Unit, onTab: (Int) -> Unit) {
-        Row(Modifier.fillMaxWidth().background(Color.White).padding(start = 12.dp, end = 6.dp, top = 3.dp, bottom = 0.dp),
+    private fun NavigationHeader(settingsOpen: Boolean, onSettings: () -> Unit) {
+        Row(Modifier.fillMaxWidth().background(Pulse.canvas).padding(start = 12.dp, end = 6.dp, top = 3.dp, bottom = 0.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(painterResource(R.drawable.ic_gamepad), contentDescription = null,
-                    tint = Color(0xFF17212D), modifier = Modifier.size(32.dp))
-                Column(verticalArrangement = Arrangement.spacedBy((-3).dp)) {
+                    tint = Pulse.violet, modifier = Modifier.size(32.dp))
+                Column(verticalArrangement = Arrangement.Center) {
                     Text("Игролов", style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold),
-                        color = Color(0xFF17212D), maxLines = 1)
-                    Text("Сравнивай. Выбирай. Играй выгодно.", style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFF566273), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        color = Pulse.ink, maxLines = 1)
                 }
             }
-            IconButton(onClick = onSettings, modifier = Modifier.size(38.dp)) {
+            IconButton(onClick = onSettings, modifier = Modifier.size(48.dp)) {
                 Icon(painterResource(R.drawable.ic_settings), contentDescription = if (settingsOpen) "Закрыть настройки" else "Настройки",
-                    tint = Color(0xFF17212D), modifier = Modifier.size(22.dp))
+                    tint = Pulse.ink, modifier = Modifier.size(22.dp))
             }
         }
+    }
+
+    @Composable
+    private fun PulseNavigation(activeTab: Int, onTab: (Int) -> Unit) {
+        HorizontalDivider(color = Pulse.line)
         val tabs = listOf("Поиск", "Товары", "Мониторинг", "Желания", "Лидеры")
         val icons = listOf(R.drawable.ic_search, R.drawable.ic_grid, R.drawable.ic_pulse, R.drawable.ic_heart, R.drawable.ic_trophy)
-        Row(Modifier.fillMaxWidth().height(54.dp).background(Color.White), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(60.dp).background(Pulse.panel), verticalAlignment = Alignment.CenterVertically) {
             tabs.forEachIndexed { index, title ->
                 val selected = activeTab == index
                 Column(
@@ -1335,14 +1319,14 @@ class MainActivity : ComponentActivity() {
                 ) {
                     Spacer(Modifier.height(4.dp))
                     Icon(painterResource(icons[index]), contentDescription = null,
-                        tint = if (selected) Color(0xFF17212D) else Color(0xFF596575), modifier = Modifier.size(22.dp))
+                        tint = if (selected) Pulse.violet else Pulse.muted, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.height(1.dp))
-                    Text(title, maxLines = 1, softWrap = false, fontSize = 11.sp,
+                    Text(title, maxLines = 1, softWrap = false, fontSize = 10.sp,
                         fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal,
-                        color = if (selected) Color(0xFF17212D) else Color(0xFF596575))
+                        color = if (selected) Pulse.violet else Pulse.muted)
                     Spacer(Modifier.weight(1f))
                     Box(Modifier.fillMaxWidth(0.78f).height(3.dp)
-                        .background(if (selected) Color(0xFFF2B94B) else Color.Transparent,
+                        .background(if (selected) Pulse.violet else Color.Transparent,
                             shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp)))
                 }
             }
@@ -1893,7 +1877,8 @@ class MainActivity : ComponentActivity() {
                 searchFound = 0
             }
             val snapshotKey = primaryCacheKey ?: "manual:$requestedGame:${requestFilters}:$requestedPages"
-            val snapshot = recentSearchOffers[snapshotKey]?.takeIf { requestedAt - it.first < 15 * 60_000L }?.second.orEmpty()
+            val previousSnapshot = recentSearchOffers[snapshotKey]?.takeIf { requestedAt - it.first in 0L until 900_000L }
+            val snapshot = previousSnapshot?.second.orEmpty()
             if (!backgroundSearch) {
                 offers = snapshot
                 searchMessage = if (snapshot.isNotEmpty()) "Обновляем предложения…" else if (candidateOverride != null)
@@ -1966,7 +1951,10 @@ class MainActivity : ComponentActivity() {
                 }
                 val retained = snapshot.filter { it.marketplace !in completedSources || it.marketplace in failedSources }
                 val results = (freshResults + retained).distinctBy { "${it.marketplace}:${it.id}" }.sortedBy { it.price }
-                if (results.isNotEmpty() || (finished && failedSources.isEmpty())) recentSearchOffers[snapshotKey] = requestedAt to results.take(500)
+                if (results.isNotEmpty() || (finished && failedSources.isEmpty())) {
+                    val checkedAt = if (retained.isEmpty()) requestedAt else previousSnapshot?.first ?: requestedAt
+                    recentSearchOffers[snapshotKey] = checkedAt to results.take(500)
+                }
                 if (!backgroundSearch) offers = results
                 if (!backgroundSearch) searching = !finished
                 val ready = results.count { ManualContentRules.visible(it, "Игра", "Все") }
@@ -2108,7 +2096,7 @@ class MainActivity : ComponentActivity() {
             SteamLeaderSection.THEMED_SALES -> salesListState
         }
         LaunchedEffect(leaderFilterInput, topAvailabilityFilter) { catalogueUi.leaderVisibleLimit = 20 }
-        Column(Modifier.fillMaxSize().background(Color(0xFFF4F6F8))) {
+        Column(Modifier.fillMaxSize().background(Pulse.canvas)) {
             val aliasGame = pendingAliasGame
             if (aliasGame != null && pendingAliasSuggestions.isNotEmpty()) {
                 AlertDialog(
@@ -2144,20 +2132,14 @@ class MainActivity : ComponentActivity() {
                     watches=saved;targetWatchToEdit=null;watchMessage="Целевая цена сохранена."
                 })
             }
-            NavigationHeader(if (settingsOpen) -1 else activeTab, settingsOpen,
+            NavigationHeader(settingsOpen,
                 onSettings = {
                     keyboardController?.hide()
                     focusManager.clearFocus()
                     settingsOpen = !settingsOpen
                     showDirectory = false
-                },
-                onTab = {
-                    keyboardController?.hide()
-                    focusManager.clearFocus()
-                    activeTab = it
-                    settingsOpen = false
-                    showDirectory = false
                 })
+            Column(Modifier.weight(1f).fillMaxWidth()) {
             PriceBatchStatus(catalogueUi.priceBatch, onStop = { stopPriceBatch() })
             if (settingsOpen || activeTab !in setOf(3, 4)) {
             LazyColumn(state = if (settingsOpen) directoryScroll else when(activeTab) {
@@ -2195,7 +2177,7 @@ class MainActivity : ComponentActivity() {
                 if (editionLoading) Text("Загружаем издания Steam…", style = MaterialTheme.typography.bodySmall)
                 else if (steamEditions.isEmpty()) Text("Для игры нет списка изданий. Можно искать по названию.", style = MaterialTheme.typography.bodySmall)
                 Box {
-                    OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = { editionMenuExpanded = true }, enabled = !editionLoading) {
+                    OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = { editionMenuExpanded = true }, enabled = !editionLoading) {
                         Text("Издание: ${selectedSteamEdition?.name ?: "Все издания"}")
                     }
                     DropdownMenu(expanded = editionMenuExpanded, onDismissRequest = { editionMenuExpanded = false }) {
@@ -2274,28 +2256,28 @@ class MainActivity : ComponentActivity() {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("Все", "Gift", "Key").forEach { type ->
-                    FilterChip(colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFFFFE2A6), selectedLabelColor = Color(0xFF17212D)), selected = selectedType == type, onClick = { selectedType = type },
+                    FilterChip(colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Pulse.selected, selectedLabelColor = Pulse.ink), selected = selectedType == type, onClick = { selectedType = type },
                         label = { Text(type) })
                 }
             }
             Text("Маркетплейс", style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("Все", "Plati", "GGSEL").forEach { marketplace ->
-                    FilterChip(colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFFFFE2A6), selectedLabelColor = Color(0xFF17212D)), selected = selectedMarketplace == marketplace,
+                    FilterChip(colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Pulse.selected, selectedLabelColor = Pulse.ink), selected = selectedMarketplace == marketplace,
                         onClick = { selectedMarketplace = marketplace }, label = { Text(marketplace) })
                 }
             }
-            FilterChip(colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFFFFE2A6), selectedLabelColor = Color(0xFF17212D)), selected=confirmedRf,onClick={confirmedRf=!confirmedRf},label={Text("Только подтверждённая РФ")})
+            FilterChip(colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Pulse.selected, selectedLabelColor = Pulse.ink), selected=confirmedRf,onClick={confirmedRf=!confirmedRf},label={Text("Только подтверждённая РФ")})
             OutlinedTextField(maxPrice,{maxPrice=it},label={Text("Цена до, ₽")},singleLine=true,
                 isError=!manualFilters.valid,supportingText={Text(if(manualFilters.valid) "Пустое поле — без ограничения" else "Укажите положительную цену")},modifier=Modifier.fillMaxWidth())
             Text("Состав товара", style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("Игра", "Все", "DLC").forEach { edition ->
-                    FilterChip(colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFFFFE2A6), selectedLabelColor = Color(0xFF17212D)), selected = editionFilter == edition,
+                    FilterChip(colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Pulse.selected, selectedLabelColor = Pulse.ink), selected = editionFilter == edition,
                         onClick = { editionFilter = edition }, label = { Text(edition) })
                 }
             }
-            OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = { if (searching) priceSearches.cancel("manual") else startCatalogSearch() },
+            OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = { if (searching) priceSearches.cancel("manual") else startCatalogSearch() },
                 enabled = searching || (query.isNotBlank() && !suggestionBusy && manualFilters.valid)) {
                 Text(if (searching) "Остановить поиск" else selectedSteamEdition?.let { "Искать ${it.name}" } ?: "Искать")
             }
@@ -2311,7 +2293,7 @@ class MainActivity : ComponentActivity() {
             ScreenSection {
             OutlinedTextField(entry, { entry = it }, label = { Text("Ссылка на товар Plati") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = {
+                OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = {
                     val raw = entry.trim()
                     val id = if (raw.all { it.isDigit() }) raw else {
                         val uri = runCatching { Uri.parse(raw) }.getOrNull()
@@ -2335,11 +2317,11 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }) { Text("Добавить") }
-                OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = { refresh() }, enabled = !busy && items.isNotEmpty()) { Text(if (busy) "Обновление..." else "Обновить цены") }
+                OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = { refresh() }, enabled = !busy && items.isNotEmpty()) { Text(if (busy) "Обновление..." else "Обновить цены") }
             }
             if (message.isNotBlank()) OutlinedCard(Modifier.fillMaxWidth(),
-                border = BorderStroke(1.dp, Color(0xFFDCE2E8)),
-                colors = CardDefaults.outlinedCardColors(containerColor = Color.White)) {
+                border = BorderStroke(1.dp, Pulse.line),
+                colors = CardDefaults.outlinedCardColors(containerColor = Pulse.panel)) {
                 Text(message, Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -2351,8 +2333,8 @@ class MainActivity : ComponentActivity() {
                 val sortedTrackedItems = items.sortedBy { it.price ?: Double.MAX_VALUE }
                 items(sortedTrackedItems.take(trackedVisibleLimit), key = { "product:${it.storageKey}" }, contentType = { "product" }) { item ->
                     OutlinedCard(Modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, Color(0xFFDCE2E8)),
-                        colors = CardDefaults.outlinedCardColors(containerColor = Color.White)) {
+                        border = BorderStroke(1.dp, Pulse.line),
+                        colors = CardDefaults.outlinedCardColors(containerColor = Pulse.panel)) {
                         Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically) {
                             if (item.steamAppId > 0) SteamArtwork(
@@ -2373,9 +2355,9 @@ class MainActivity : ComponentActivity() {
                                         style = MaterialTheme.typography.titleMedium.copy(
                                             textDecoration=if(trackedLink.isNotBlank())TextDecoration.Underline else TextDecoration.None), maxLines = 1)
                                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.url))) },
+                                        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.url))) },
                                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) { Text("Открыть") }
-                                        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = {
+                                        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = {
                                             items = items.filterNot { it.storageKey == item.storageKey }
                                             saveIds(items.map { it.storageKey })
                                             prefs.edit().remove("product_cache_${item.storageKey}").remove("product_cache_${item.id}").apply()
@@ -2389,7 +2371,7 @@ class MainActivity : ComponentActivity() {
                 }
                 ScreenSection {
             if (sortedTrackedItems.size > trackedVisibleLimit) {
-                OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = { trackedVisibleLimit += 30 }, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = { trackedVisibleLimit += 30 }, modifier = Modifier.fillMaxWidth()) {
                     Text("Показать ещё · ${minOf(trackedVisibleLimit, sortedTrackedItems.size)} из ${sortedTrackedItems.size}")
                 }
             }
@@ -2434,7 +2416,7 @@ class MainActivity : ComponentActivity() {
                 singleLine = true, modifier = Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("Все", "Gift", "Key").forEach { kind ->
-                    FilterChip(colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFFFFE2A6), selectedLabelColor = Color(0xFF17212D)), selected = watchType == kind, onClick = { watchType = kind }, label = { Text(kind) })
+                    FilterChip(colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Pulse.selected, selectedLabelColor = Pulse.ink), selected = watchType == kind, onClick = { watchType = kind }, label = { Text(kind) })
                 }
             }
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -2474,7 +2456,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }, enabled = !watchSuggesting && !watchEditionsLoading, modifier = Modifier.weight(1f),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)) {
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)) {
                     Text("Отслеживать игру", maxLines = 1)
                 }
                 OutlinedButton(onClick = {
@@ -2496,7 +2478,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }, enabled = checkingNow || monitorPending || JSONArray(watches).length() > 0,
                     modifier = Modifier.weight(1f),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)) {
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)) {
                     Text(if (checkingNow || monitorPending) "Остановить" else "Проверить сейчас", maxLines = 1)
                 }
             }
@@ -2579,14 +2561,14 @@ class MainActivity : ComponentActivity() {
                         if(checkCaption.isNotBlank())Text(checkCaption,modifier=Modifier.testTag("watch-price-freshness:${WatchStore.identity(w)}"),
                             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                            OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                            OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                                 onClick = { resultsExpanded = !resultsExpanded },
                                 modifier = Modifier.weight(1f).heightIn(min = 40.dp),
                                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) {
                                 Text(if (resultsExpanded) "Скрыть цены" else "Цены (${bestOffers.length()})", maxLines = 1,
                                     softWrap = false, overflow = TextOverflow.Ellipsis)
                             }
-                            OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                            OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                                 onClick = {
                                     WatchScheduler.checkNow(this@MainActivity,WatchStore.identity(w))
                                     watchMessage="Проверка выбранной игры запрошена."
@@ -2609,7 +2591,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
                             },modifier=Modifier.heightIn(min=40.dp).testTag("watch-pause:${WatchStore.identity(w)}"),
-                                shape=androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                                shape=androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                                 contentPadding=PaddingValues(horizontal=10.dp,vertical=0.dp)) {
                                 Text(if(paused) "Возобновить" else "Пауза")
                             }
@@ -2676,25 +2658,26 @@ class MainActivity : ComponentActivity() {
                         val history=WatchHistory.points(w.optJSONArray("history") ?: JSONArray())
                         var historyExpanded by rememberSaveable(w.optString("name")) {mutableStateOf(false)}
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            OutlinedButton(shape=androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                            OutlinedButton(shape=androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                                 onClick={targetWatchToEdit=JSONObject(w.toString())},
                                 modifier=Modifier.weight(1f).heightIn(min=40.dp)
                                     .testTag("watch-edit-target:${WatchStore.identity(w)}"),
                                 contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp)) {
                                 Text("Изменить цель",maxLines=1,softWrap=false,fontSize=11.sp)
                             }
-                            OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick={historyExpanded=!historyExpanded},
+                            OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick={historyExpanded=!historyExpanded},
                                 modifier = Modifier.weight(1f).heightIn(min = 40.dp),
                                 contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
                                 Text(if(historyExpanded) "Скрыть историю" else "История цен (${history.size})",
                                     maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontSize = 11.sp)
                             }
-                            OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = { ioExecutor.execute { WatchStore.remove(this@MainActivity, wi); if (WatchStore.read(this@MainActivity).length() == 0) WatchScheduler.stop(this@MainActivity); runOnUiThread { reloadWatches() } } },
+                            OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = { ioExecutor.execute { WatchStore.remove(this@MainActivity, wi); if (WatchStore.read(this@MainActivity).length() == 0) WatchScheduler.stop(this@MainActivity); runOnUiThread { reloadWatches() } } },
                                 modifier = Modifier.weight(1f).heightIn(min = 40.dp),
                                 contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
                                 Text("Убрать игру", maxLines = 1, softWrap = false, fontSize = 11.sp)
                             }
                         }
+                        if (!historyExpanded && history.count { it.price != null } >= 2) PriceHistoryChart(history, compact = true)
                         if(historyExpanded) {
                             val prices=history.mapNotNull {it.price}
                             if(history.isEmpty())Text("История появится после первой успешной проверки.",style=MaterialTheme.typography.bodySmall)
@@ -2792,8 +2775,8 @@ class MainActivity : ComponentActivity() {
                 items(filteredOffers.take(visibleOfferLimit), key = { "offer:${it.marketplace}:${it.id}" }, contentType = { "offer" }) { offer ->
                         val offerAppId = offer.steamAppId.takeIf { it > 0 } ?: selectedGame?.appId ?: 0
                         OutlinedCard(Modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, Color(0xFFDCE2E8)),
-                            colors = CardDefaults.outlinedCardColors(containerColor = Color.White)) {
+                            border = BorderStroke(1.dp, Pulse.line),
+                            colors = CardDefaults.outlinedCardColors(containerColor = Pulse.panel)) {
                             Row(Modifier.fillMaxWidth().padding(6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 verticalAlignment = Alignment.CenterVertically) {
                                 if (offerAppId > 0) SteamArtwork(
@@ -2804,7 +2787,7 @@ class MainActivity : ComponentActivity() {
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically) {
                                         Text(offer.marketplace, style = MaterialTheme.typography.labelSmall,
-                                            color = Color(0xFF17212D), maxLines = 1)
+                                            color = Pulse.ink, maxLines = 1)
                                         val priceLink=OfferProductLink.forOffer(offer)
                                         Text(String.format(Locale("ru", "RU"), "%.2f ₽", offer.price),
                                             modifier=if(priceLink.isNotBlank())Modifier.clickable(role=Role.Button,
@@ -2812,7 +2795,7 @@ class MainActivity : ComponentActivity() {
                                                 .testTag("offer-row-price:${offer.marketplace}:${offer.id}") else Modifier,
                                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                                                 textDecoration=if(priceLink.isNotBlank())TextDecoration.Underline else TextDecoration.None),
-                                            color = Color(0xFF17212D), maxLines = 1)
+                                            color = Pulse.ink, maxLines = 1)
                                     }
                                     Text(offer.name, style = MaterialTheme.typography.bodyMedium, maxLines = 2,
                                         overflow = TextOverflow.Ellipsis)
@@ -2820,13 +2803,13 @@ class MainActivity : ComponentActivity() {
                                         (if (offer.variablePrice) "Цена варианта не подтверждена" else offer.edition),
                                         style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(
+                                        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(
                                             offer.productUrl.ifBlank { "https://plati.market/itm/${offer.id}" }
                                         ))) }, modifier = Modifier.weight(1f).height(30.dp),
                                             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
                                             Text("Открыть", maxLines = 1, style = MaterialTheme.typography.labelSmall)
                                         }
-                                        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = {
+                                        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = {
                                             val tracked=TrackedPriceCache.fromOffer(offer.copy(
                                                 canonical=offer.canonical.ifBlank { selectedGame?.name ?: query },
                                                 steamAppId=offer.steamAppId.takeIf { it>0 } ?: selectedGame?.appId ?: 0
@@ -2849,14 +2832,14 @@ class MainActivity : ComponentActivity() {
                                         }
                                     }
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = {
+                                        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = {
                                             IgnoredStore.add(this@MainActivity, offer.id, offer.name)
                                             ignoredIds = IgnoredStore.ids(this@MainActivity)
                                         }, modifier = Modifier.weight(1f).height(30.dp),
                                             contentPadding = PaddingValues(horizontal = 3.dp, vertical = 0.dp)) {
                                             Text("Игнорировать", maxLines = 1, style = MaterialTheme.typography.labelSmall)
                                         }
-                                        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = {
+                                        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = {
                                             GameRuleStore.add(this@MainActivity, query, "blocked", offer.name)
                                             rulesRevision++
                                         }, modifier = Modifier.weight(1f).height(30.dp),
@@ -2870,7 +2853,7 @@ class MainActivity : ComponentActivity() {
                 }
                 ScreenSection {
                     if (visibleCount > visibleOfferLimit) {
-                        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = { visibleOfferLimit += 30 }, modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = { visibleOfferLimit += 30 }, modifier = Modifier.fillMaxWidth()) {
                             Text("Показать ещё 30 · отображено ${minOf(visibleOfferLimit, visibleCount)} из $visibleCount")
                         }
                     }
@@ -2884,7 +2867,7 @@ class MainActivity : ComponentActivity() {
                 Spacer(Modifier.height(12.dp))
                 HorizontalDivider()
                 Spacer(Modifier.height(12.dp))
-                OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = { showDirectory = true }, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = { showDirectory = true }, modifier = Modifier.fillMaxWidth()) {
                     Text("Справочник игр и правила DLC")
                 }
                 Text("Сохранённые правила справочника продолжают работать в поиске и мониторинге.", style = MaterialTheme.typography.bodySmall)
@@ -2909,7 +2892,7 @@ class MainActivity : ComponentActivity() {
                 if (localSuggestions.isNotEmpty()) {
                     Text("Совпадения в истории и справочнике", style = MaterialTheme.typography.labelMedium)
                     localSuggestions.forEach { candidate ->
-                        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = {
+                        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = {
                             directoryGame = candidate
                             directoryCanonical = GameRuleStore.read(this@MainActivity, candidate).optString("canonical")
                             directoryGameInfo = null
@@ -2921,7 +2904,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
-                OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = {
+                OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = {
                     val term = directoryGame.trim()
                     directoryBusy = true
                     directoryMessage = "Ищем игры в Steam…"
@@ -2937,7 +2920,7 @@ class MainActivity : ComponentActivity() {
                     }.start()
                 }, enabled = directoryGame.isNotBlank() && !directoryBusy) { Text("Найти название в Steam") }
                 directorySuggestions.forEach { candidate ->
-                    OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = {
+                    OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = {
                         directoryGame = candidate.name
                         directorySelectedAppId = candidate.id
                         directoryCanonical = GameRuleStore.read(this@MainActivity, candidate.name).optString("canonical")
@@ -2952,7 +2935,7 @@ class MainActivity : ComponentActivity() {
                 if (savedGames.isNotEmpty()) {
                     Text("Ранее изменённые игры", style = MaterialTheme.typography.titleSmall)
                     savedGames.forEach { saved ->
-                        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = {
+                        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = {
                             directoryGame = saved
                             directorySelectedAppId = null
                             directoryCanonical = GameRuleStore.read(this@MainActivity, saved).optString("canonical")
@@ -2963,7 +2946,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
-                OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = {
+                OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = {
                     val name = directoryGame.trim()
                     val appId = directorySelectedAppId
                     directoryCanonical = GameRuleStore.read(this@MainActivity, name).optString("canonical")
@@ -2981,8 +2964,8 @@ class MainActivity : ComponentActivity() {
                     }.start()
                 }, enabled = directoryGame.isNotBlank() && !directoryBusy) { Text("Открыть / обновить из Steam") }
                 if (directoryBusy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                OutlinedCard(Modifier.fillMaxWidth(), border = BorderStroke(1.dp, Color(0xFFDCE2E8)),
-                    colors = CardDefaults.outlinedCardColors(containerColor = Color.White)) {
+                OutlinedCard(Modifier.fillMaxWidth(), border = BorderStroke(1.dp, Pulse.line),
+                    colors = CardDefaults.outlinedCardColors(containerColor = Pulse.panel)) {
                     Text(directoryMessage, Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -2993,7 +2976,7 @@ class MainActivity : ComponentActivity() {
                     Text("Официальное название: ${directoryGameInfo?.canonical ?: "ещё не загружено"}")
                     OutlinedTextField(directoryCanonical, { directoryCanonical = it },
                         label = { Text("Название основной игры (ручная правка)") }, modifier = Modifier.fillMaxWidth())
-                    OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = {
+                    OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = {
                         val data = GameRuleStore.read(this@MainActivity, directoryGame)
                         data.put("canonical", directoryCanonical.trim())
                         GameRuleStore.save(this@MainActivity, directoryGame, data)
@@ -3025,12 +3008,12 @@ class MainActivity : ComponentActivity() {
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf("blocked" to "DLC", "allowed" to "Издание").forEach { (field, label) ->
-                            FilterChip(colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFFFFE2A6), selectedLabelColor = Color(0xFF17212D)), selected = directoryField == field, onClick = { directoryField = field }, label = { Text(label) })
+                            FilterChip(colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Pulse.selected, selectedLabelColor = Pulse.ink), selected = directoryField == field, onClick = { directoryField = field }, label = { Text(label) })
                         }
                     }
                     OutlinedTextField(directoryInput, { directoryInput = it }, label = { Text("Название или отличительная часть") },
                         modifier = Modifier.fillMaxWidth())
-                    OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = {
+                    OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = {
                         GameRuleStore.add(this@MainActivity, directoryGame, directoryField, directoryInput)
                         directoryInput = ""
                         rulesRevision++
@@ -3222,7 +3205,7 @@ class MainActivity : ComponentActivity() {
                 if (catalogueUi.topError.isNotBlank()) Text("Не удалось загрузить игры. Попробуйте ещё раз.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SteamLeaderSection.values().forEach { section ->
-                        FilterChip(colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFFFFE2A6), selectedLabelColor = Color(0xFF17212D)), selected = catalogueUi.leaderSection == section,
+                        FilterChip(colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Pulse.selected, selectedLabelColor = Pulse.ink), selected = catalogueUi.leaderSection == section,
                             onClick = { catalogueUi.leaderSection = section; catalogueUi.topError = "" },
                             label = { Text(section.label, maxLines = 1, style = MaterialTheme.typography.labelSmall) })
                     }
@@ -3316,12 +3299,12 @@ class MainActivity : ComponentActivity() {
                     item(key = "leader-footer", contentType = "footer") {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (visibleTopGames.size > catalogueUi.leaderVisibleLimit) {
-                    OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = { catalogueUi.leaderVisibleLimit += 20 }, modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = { catalogueUi.leaderVisibleLimit += 20 }, modifier = Modifier.fillMaxWidth()) {
                         Text("Показать ещё · ${minOf(catalogueUi.leaderVisibleLimit, visibleTopGames.size)} из ${visibleTopGames.size}")
                     }
                 }
                 if (sectionHasMore) {
-                    OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), 
+                    OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                         onClick = { loadMoreLeaderGames() },
                         enabled = !catalogueUi.loadMoreBusy && !catalogueUi.topBusy,
                         modifier = Modifier.fillMaxWidth()
@@ -3342,7 +3325,7 @@ class MainActivity : ComponentActivity() {
                                 Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                SteamArtwork(game.headerImageUrl, Modifier.fillMaxWidth().height(176.dp), appId = game.appId)
+                                SteamArtwork(game.headerImageUrl, Modifier.fillMaxWidth().height(176.dp).clip(MaterialTheme.shapes.medium), appId = game.appId)
                                 if (game.description.isNotBlank()) {
                                     Text(Html.fromHtml(game.description, Html.FROM_HTML_MODE_COMPACT).toString().trim())
                                 } else if (catalogueUi.leaderDetailsLoading) {
@@ -3358,6 +3341,14 @@ class MainActivity : ComponentActivity() {
                         }
                     )
                 }
+            }
+            PulseNavigation(if (settingsOpen) -1 else activeTab) {
+                    keyboardController?.hide()
+                    focusManager.clearFocus()
+                    activeTab = it
+                    settingsOpen = false
+                    showDirectory = false
+                }
         } // экран с вкладками
     }
     @Composable
@@ -3370,7 +3361,7 @@ class MainActivity : ComponentActivity() {
                 modifier = Modifier.height(32.dp),
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                border = BorderStroke(1.dp, Color(0xFFD2D9E1))
+                border = BorderStroke(1.dp, Pulse.line)
             ) {
                 Text(
                     when (selected) {
@@ -3416,7 +3407,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.height(32.dp),
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                    border = BorderStroke(1.dp, Color(0xFFD2D9E1))
+                    border = BorderStroke(1.dp, Pulse.line)
                 ) {
                     val activeCount = input.activeFilterCount
                     Text(if (input.expanded) "Скрыть" else if (activeCount > 0) "Ещё · $activeCount" else "Ещё",
@@ -3443,8 +3434,8 @@ class MainActivity : ComponentActivity() {
                 OutlinedCard(
                     Modifier.fillMaxWidth(),
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, Color(0xFFDCE2E8)),
-                    colors = CardDefaults.outlinedCardColors(containerColor = Color.White)
+                    border = BorderStroke(1.dp, Pulse.line),
+                    colors = CardDefaults.outlinedCardColors(containerColor = Pulse.panel)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -3506,7 +3497,7 @@ class MainActivity : ComponentActivity() {
             OutlinedButton(onClick = { menuExpanded = true }, enabled = availableGenres.isNotEmpty() || input.selectedGenres.isNotEmpty(),
                 modifier = Modifier.height(32.dp), shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                border = BorderStroke(1.dp, Color(0xFFD2D9E1))) {
+                border = BorderStroke(1.dp, Pulse.line)) {
                 Text(if (availableGenres.isEmpty() && input.selectedGenres.isEmpty()) "Жанры · …" else selectedLabel,
                     maxLines = 1, style = MaterialTheme.typography.labelSmall)
             }
@@ -3549,7 +3540,7 @@ class MainActivity : ComponentActivity() {
             OutlinedButton(onClick = { languageExpanded = true }, modifier = Modifier.height(32.dp),
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                border = BorderStroke(1.dp, Color(0xFFD2D9E1))) {
+                border = BorderStroke(1.dp, Pulse.line)) {
                 Text(languageLabel, maxLines = 1, style = MaterialTheme.typography.labelSmall)
             }
             DropdownMenu(expanded = languageExpanded, onDismissRequest = { languageExpanded = false }) {
@@ -3566,7 +3557,7 @@ class MainActivity : ComponentActivity() {
             OutlinedButton(onClick = { controllerExpanded = true }, modifier = Modifier.height(32.dp),
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                border = BorderStroke(1.dp, Color(0xFFD2D9E1))) {
+                border = BorderStroke(1.dp, Pulse.line)) {
                 Text(controllerLabel, maxLines = 1, style = MaterialTheme.typography.labelSmall)
             }
             DropdownMenu(expanded = controllerExpanded, onDismissRequest = { controllerExpanded = false }) {
@@ -3624,7 +3615,7 @@ class MainActivity : ComponentActivity() {
             SteamLeaderFilter.applyWishlist(games, filterInput.toFilters())
         }
         val visibleGames=GameDeals.sort(filteredGames,dealSort,
-            price={game->GameDeals.minimum(cachedPrices(game),game.lowestPlatiPrice,game.lowestGgselPrice)},
+            price={game->GameDeals.minimum(cachedPrices(game))},
             saving={game->GameDeals.saving(steamQuote(game),cachedPrices(game),priceNow)})
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize().testTag("wishlist-list"),
             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
@@ -3649,7 +3640,7 @@ class MainActivity : ComponentActivity() {
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
-        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onImport, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = onImport, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
             Text(if (busy) "Загружаем из Steam…" else if (input.isBlank() && selected != null)
                 "Обновить «${selected.displayName}» · Steam RU" else "Загрузить и закрепить профиль")
         }
@@ -3687,14 +3678,14 @@ class MainActivity : ComponentActivity() {
             }
         items(visibleGames.take(visibleLimit), key = { it.appId }, contentType = { "game" }) { game ->
             OutlinedCard(Modifier.fillMaxWidth().testTag("wishlist-game:${game.appId}"), shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, Color(0xFFDCE2E8)), colors = CardDefaults.outlinedCardColors(containerColor = Color.White)) {
+                border = BorderStroke(1.dp, Pulse.line), colors = CardDefaults.outlinedCardColors(containerColor = Pulse.panel)) {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         TextButton(onClick = { onOpenSearch(game) }, enabled = game.title.isNotBlank() && searchEnabled,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 36.dp), contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp),
-                            colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFF111820))) {
+                            colors = ButtonDefaults.textButtonColors(contentColor = Pulse.ink)) {
                             Text(game.title.ifBlank { "Название игры не получено" }, modifier = Modifier.fillMaxWidth(),
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
-                                color = Color(0xFF111820), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                color = Pulse.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                         val prices = cachedPrices(game)
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -3704,13 +3695,13 @@ class MainActivity : ComponentActivity() {
                                 SteamGenreLine(game.genres)
                                 SteamFeatureBadges(game.features)
                                 if(isWatched(game))Text("В мониторинге",style=MaterialTheme.typography.labelSmall,
-                                    color=Color(0xFF17212D),modifier=Modifier.testTag("wishlist-watched:${game.appId}"))
+                                    color=Pulse.ink,modifier=Modifier.testTag("wishlist-watched:${game.appId}"))
                             }
                         }
                         val quote=steamQuote(game)
                         DealPriceStrip(quote?.label?.takeIf {it.isNotBlank()} ?: game.steamPrice, game.discountPercent,
-                            GameDeals.price(prices?.plati,game.lowestPlatiPrice),
-                            GameDeals.price(prices?.ggsel,game.lowestGgselPrice),
+                            GameDeals.price(prices?.plati),
+                            GameDeals.price(prices?.ggsel),
                             steamAvailable=quote?.available,steamQuote=quote,
                             platiUrl=prices?.plati?.productUrl.orEmpty(),ggselUrl=prices?.ggsel?.productUrl.orEmpty(),
                             checks=prices,now=priceNow)
@@ -3719,21 +3710,21 @@ class MainActivity : ComponentActivity() {
                             OutlinedButton(onClick = { onSearchPrice(game) },
                                 enabled = selectedId != null && (searchEnabled || "$selectedId:${game.appId}" in searchingKeys),
                                 modifier = Modifier.weight(1f).height(36.dp), contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), border = BorderStroke(1.dp, Color(0xFFD2D9E1))) {
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Pulse.line)) {
                                 Text(if (selectedId != null && "$selectedId:${game.appId}" in searchingKeys) "Стоп" else if (searchStatuses["$selectedId:${game.appId}"]?.startsWith("Не удалось") == true) "Повторить" else "Цены",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = Color(0xFF17212D), maxLines = 1)
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = Pulse.ink, maxLines = 1)
                             }
                             OutlinedButton(onClick = { onMonitor(game) }, enabled = game.appId > 0,
                                 modifier = Modifier.weight(1.45f).height(36.dp), contentPadding = PaddingValues(horizontal = 3.dp, vertical = 0.dp),
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), border = BorderStroke(1.dp, Color(0xFFD2D9E1))) {
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Pulse.line)) {
                                 Text("В мониторинг",
                                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
-                                    color = Color(0xFF17212D), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    color = Pulse.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             OutlinedButton(onClick = { onDetails(game) }, modifier = Modifier.weight(1f).height(36.dp),
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
-                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp), border = BorderStroke(1.dp, Color(0xFFD2D9E1))) {
-                                Text("Подробнее", style = MaterialTheme.typography.labelMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = Color(0xFF17212D), maxLines = 1)
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp), border = BorderStroke(1.dp, Pulse.line)) {
+                                Text("Подробнее", style = MaterialTheme.typography.labelMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = Pulse.ink, maxLines = 1)
                             }
                         }
                         val searchKey = selectedId?.let { "$it:${game.appId}" }
@@ -3746,7 +3737,7 @@ class MainActivity : ComponentActivity() {
         }
         item(key = "wishlist-footer", contentType = "footer") {
         if (visibleGames.size > visibleLimit) {
-            OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = onShowMore, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = onShowMore, modifier = Modifier.fillMaxWidth()) {
                 Text("Показать ещё · ${minOf(visibleLimit, visibleGames.size)} из ${visibleGames.size}")
             }
         }
@@ -3755,11 +3746,11 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun PriceHistoryChart(history:List<WatchHistory.Point>) {
+    private fun PriceHistoryChart(history:List<WatchHistory.Point>, compact: Boolean = false) {
         val prices=history.mapNotNull {it.price}
         val low=prices.minOrNull() ?: return
         val high=prices.maxOrNull() ?: return
-        Canvas(Modifier.fillMaxWidth().height(100.dp).padding(vertical=8.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(if (compact) 48.dp else 112.dp).padding(8.dp)) {
             val range=(high-low).takeIf {it>0} ?: 1.0
             val first=history.first().at
             val duration=(history.last().at-first).coerceAtLeast(1L).toDouble()
@@ -3769,8 +3760,19 @@ class MainActivity : ComponentActivity() {
                 if(price==null) {previous=null;continue}
                 val position=Offset(if(history.size==1) size.width/2 else ((point.at-first)/duration*size.width).toFloat(),
                     (size.height-((price-low)/range).toFloat()*size.height).coerceIn(0f,size.height))
-                previous?.let {drawLine(Color(0xFF1976D2),it,position,strokeWidth=2.dp.toPx())}
-                drawCircle(Color(0xFF1976D2),radius=3.dp.toPx(),center=position)
+                previous?.let { start ->
+                    val fill = androidx.compose.ui.graphics.Path().apply {
+                        moveTo(start.x, size.height)
+                        lineTo(start.x, start.y)
+                        lineTo(position.x, position.y)
+                        lineTo(position.x, size.height)
+                        close()
+                    }
+                    drawPath(fill, androidx.compose.ui.graphics.Brush.verticalGradient(
+                        listOf(Pulse.violet.copy(alpha = 0.36f), Color.Transparent), endY = size.height))
+                    drawLine(Pulse.violet, start, position, strokeWidth = 2.dp.toPx())
+                }
+                drawCircle(Pulse.violet,radius=(if (compact) 1.5.dp else 3.dp).toPx(),center=position)
                 previous=position
             }
         }
@@ -3795,7 +3797,7 @@ private fun WatchListControls(
             WatchListPresentation.Filter.BELOW_TARGET to "Ниже цели",
             WatchListPresentation.Filter.ERRORS to "С ошибкой"
         ).forEach { (value, label) ->
-            FilterChip(colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFFFFE2A6), selectedLabelColor = Color(0xFF17212D)), selected = filter == value, onClick = { onFilter(value) }, label = { Text(label) })
+            FilterChip(colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Pulse.selected, selectedLabelColor = Pulse.ink), selected = filter == value, onClick = { onFilter(value) }, label = { Text(label) })
         }
     }
     var sortMenuOpen by remember { mutableStateOf(false) }
@@ -3806,7 +3808,7 @@ private fun WatchListControls(
     ) {
         Text("Показано $visibleCount из $totalCount", style = MaterialTheme.typography.bodySmall)
         Box {
-            OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), onClick = { sortMenuOpen = true }) {
+            OutlinedButton(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), onClick = { sortMenuOpen = true }) {
                 Text("Сортировка: ${when (sort) {
                     WatchListPresentation.Sort.ATTENTION -> "внимание"
                     WatchListPresentation.Sort.LOWEST_PRICE -> "цена"

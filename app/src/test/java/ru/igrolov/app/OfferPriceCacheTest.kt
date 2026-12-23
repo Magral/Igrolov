@@ -58,5 +58,20 @@ class OfferPriceCacheTest {
         assertEquals(key(rules=JSONObject("""{"a":1,"b":2}"""),ignored=linkedSetOf("2","1")),
             key(rules=JSONObject("""{"b":2,"a":1}"""),ignored=linkedSetOf("1","2")))
     }
-}
 
+    @Test fun wishlistMinimumNeverUsesTitanQuestSoundtrack() {
+        val title = "Titan Quest II"
+        val game = Offer("123456", "$title Steam Gift Россия", 1599.0, "Gift", "РФ указана в названии",
+            "Игра", detailsChecked=true, available=true, priceVerified=true, canonical=title)
+        val music = game.copy(id="5334180", name="🚀 Titan Quest II Soundtrack 🤖 Steam Gift Россия ⚡ мгновенно",
+            price=358.0, edition="DLC")
+        for (edition in listOf("Игра", "Все", "DLC")) {
+            fun best(vararg rows: Offer) = OfferPriceCache.bestOffers(rows.toList(),
+                ManualSearchFilters(edition=edition), JSONObject(), emptySet())["Plati"]
+            assertEquals(game, best(music, game))
+            assertNull(best(music))
+            assertNull(best(music.copy(edition="Игра")))
+            assertNull(best(music.copy(edition="Игра", name="$title OST Steam Gift")))
+        }
+    }
+}

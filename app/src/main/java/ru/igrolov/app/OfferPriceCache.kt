@@ -24,7 +24,7 @@ object OfferPriceCache {
     fun key(appId: Int, filters: ManualSearchFilters, rules: JSONObject, ignored: Set<String>,
             pages: Int, aliases: List<String>): String {
         require(appId > 0)
-        val config = JSONObject().put("schema", 1).put("appid", appId).put("type", filters.type)
+        val config = JSONObject().put("schema", 2).put("appid", appId).put("type", filters.type)
             .put("edition", filters.edition).put("rf", filters.confirmedRf)
             .put("max", filters.amount?.toString().orEmpty()).put("pages", pages)
             .put("rules", canonical(rules)).put("ignored", JSONArray(ignored.sorted()))
@@ -40,10 +40,15 @@ object OfferPriceCache {
         else -> value.toString()
     }
 
-    fun bestOffers(offers: List<Offer>, filters: ManualSearchFilters, rules: JSONObject, ignored: Set<String>): Map<String, Offer> =
-        offers.asSequence().filter { it.type == "Gift" || it.type == "Key" }.filter { ManualSearchFilter.rejection(it, filters, rules, ignored) == null }
+    fun bestOffers(offers: List<Offer>, filters: ManualSearchFilters, rules: JSONObject, ignored: Set<String>): Map<String, Offer> {
+        // A manual DLC search must never set the minimum price of a wishlist game.
+        val gameFilters = filters.copy(edition = "Игра")
+        return offers.asSequence().filter { it.type == "Gift" || it.type == "Key" }
+            .filter { ManualSearchFilter.rejection(it, gameFilters, rules, ignored) == null }
+            .filter { OfferRules.editionType(it.name, it.canonical) != "DLC" }
             .filter { it.available == true && it.priceVerified && it.price.isFinite() && it.price > 0 }
             .groupBy { it.marketplace }.mapValues { (_, matches) -> matches.minWith(compareBy<Offer> {it.price}.thenBy {it.id}) }
+    }
 
     fun minima(offers: List<Offer>, filters: ManualSearchFilters, rules: JSONObject, ignored: Set<String>): Map<String, Double> =
         bestOffers(offers,filters,rules,ignored).mapValues {it.value.price}
