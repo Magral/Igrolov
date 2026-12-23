@@ -11,6 +11,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.SystemBarStyle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.Observer
 import androidx.lifecycle.Lifecycle
@@ -127,6 +129,10 @@ class MainActivity : ComponentActivity() {
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        )
         WatchScheduler.start(this)
         setContent {
             MaterialTheme(colorScheme = Pulse.scheme, typography = Typography().run {
@@ -2096,7 +2102,7 @@ class MainActivity : ComponentActivity() {
             SteamLeaderSection.THEMED_SALES -> salesListState
         }
         LaunchedEffect(leaderFilterInput, topAvailabilityFilter) { catalogueUi.leaderVisibleLimit = 20 }
-        Column(Modifier.fillMaxSize().background(Pulse.canvas)) {
+        Column(Modifier.fillMaxSize().background(Pulse.canvas).safeDrawingPadding()) {
             val aliasGame = pendingAliasGame
             if (aliasGame != null && pendingAliasSuggestions.isNotEmpty()) {
                 AlertDialog(
